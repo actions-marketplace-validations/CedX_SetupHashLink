@@ -39,7 +39,7 @@ class Setup {
 		Expand-Archive $file -DestinationPath $directory -Force
 
 		$folders = Get-ChildItem $directory -Directory
-		if ($folders.Count -ne 1) { throw [DirectoryNotFoundException] "No subfolders or multiple subfolders found in: $directory" }
+		if ($folders.Count -ne 1) { throw [DirectoryNotFoundException]::new("No subfolders or multiple subfolders found in: $directory") }
 		return Join-Path $directory $folders[0].BaseName
 	}
 
@@ -52,7 +52,7 @@ class Setup {
 	[string] Install() {
 		$directory = $this.Download()
 		$isSource = $this.Release.IsSource()
-		if ($isSource -and $Env:CI) { $this.Compile($directory) }
+		if ($isSource -and ($Env:CI -eq "true")) { $this.Compile($directory) }
 
 		$binFolder = $isSource ? (Join-Path $directory bin) : $directory
 		$Env:PATH += "$([Path]::PathSeparator)$binFolder"
@@ -70,7 +70,7 @@ class Setup {
 	#>
 	hidden [string] Compile([string] $Directory) {
 		$platform = Get-Platform
-		if ($platform -eq [Platform]::Windows) { throw [PlatformNotSupportedException] "Compilation is not supported on Windows platform." }
+		if ($platform -eq [Platform]::Windows) { throw [PlatformNotSupportedException]::new("Compilation is not supported on Windows platform.") }
 
 		Push-Location $Directory
 		$path = $platform -eq [Platform]::MacOS ? $this.CompileMacOS() : $this.CompileLinux()
@@ -86,14 +86,14 @@ class Setup {
 	#>
 	hidden [string] CompileLinux() {
 		$dependencies = @(
-			"libglu1-mesa-dev",
-			"libmbedtls-dev",
-			"libopenal-dev",
-			"libpng-dev",
-			"libsdl2-dev",
-			"libsqlite3-dev",
-			"libturbojpeg-dev",
-			"libuv1-dev",
+			"libglu1-mesa-dev"
+			"libmbedtls-dev"
+			"libopenal-dev"
+			"libpng-dev"
+			"libsdl3-dev"
+			"libsqlite3-dev"
+			"libturbojpeg-dev"
+			"libuv1-dev"
 			"libvorbis-dev"
 		)
 

@@ -3,15 +3,15 @@ Set up a specific version of the [HashLink VM](https://hashlink.haxe.org):
 
 ```yaml
 jobs:
-  test:
+  Test:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v5
       - uses: lix-pm/setup-lix@master
-      - uses: cedx/SetupHashLink@v8
+      - uses: CedX/SetupHashLink@v9
         with:
-          version: =1.15.0
+          version: =1.16.0
       - run: hl --version
       - run: lix download
-      - run: haxe test.hxml
+      - run: haxe Test.hxml
 ```

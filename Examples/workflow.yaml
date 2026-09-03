@@ -1,4 +1,4 @@
-name: continuous-integration
+name: ContinuousIntegration
 on: push
 
 defaults:
@@ -6,21 +6,18 @@ defaults:
     shell: pwsh
 
 jobs:
-  test:
-    runs-on: ${{matrix.platform}}
-    strategy:
-      matrix:
-        platform: [ubuntu-latest, windows-latest]
+  Test:
+    runs-on: windows-latest
     steps:
       - name: Fetch sources
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up Lix
         uses: lix-pm/setup-lix@master
       - name: Set up HashLink
-        uses: cedx/SetupHashLink@v8
+        uses: CedX/SetupHashLink@v9
         with:
           version: latest
       - name: Install dependencies
         run: lix download
       - name: Run tests
-        run: haxe test.hxml
+        run: haxe Test.hxml
