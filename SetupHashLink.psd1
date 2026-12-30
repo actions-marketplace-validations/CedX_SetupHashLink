@@ -1,8 +1,8 @@
 ﻿@{
 	DefaultCommandPrefix = "HashLink"
-	ModuleVersion = "9.0.0"
+	ModuleVersion = "2026.10.0"
 	PowerShellVersion = "7.6"
-	RootModule = "Sources/Main.psm1"
+	RootModule = "Binaries/Belin.SetupHashLink.dll"
 
 	Author = "Cédric Belin <cedx@outlook.com>"
 	CompanyName = "Cedric-Belin.fr"
@@ -11,11 +11,13 @@
 	GUID = "6bb1e481-9f7c-4dd0-922c-fdf44f2c0e78"
 
 	AliasesToExport = @()
-	CmdletsToExport = @()
+	FunctionsToExport = @()
+	RequiredAssemblies = , "Binaries/FSharp.Core.dll"
 	VariablesToExport = @()
 
-	FunctionsToExport = @(
+	CmdletsToExport = @(
 		"Find-Release"
+		"Get-LatestRelease"
 		"Get-Release"
 		"Install-Release"
 		"New-Release"

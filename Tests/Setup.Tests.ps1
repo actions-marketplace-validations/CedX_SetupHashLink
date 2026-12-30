@@ -1,43 +1,36 @@
 using namespace System.Diagnostics.CodeAnalysis
-using module ../Sources/Release.psm1
-using module ../Sources/Setup.psm1
+using module ../SetupHashLink.psd1
 
 <#
 .SYNOPSIS
-	Tests the features of the `Setup` class.
+	Tests the features of the `Install-Release` class.
 #>
-Describe "Setup" {
+Describe "Install-Release" {
 	BeforeAll {
-		[SuppressMessage("PSUseDeclaredVarsMoreThanAssignments", "latestRelease")]
-		$latestRelease = [Release]::Latest()
+		if (-not (Test-Path Env:GITHUB_ENV)) { $Env:GITHUB_ENV = Join-Path Temp GitHub-Env.txt }
+		if (-not (Test-Path Env:GITHUB_PATH)) { $Env:GITHUB_PATH = Join-Path Temp GitHub-Path.txt }
 
-		if (-not (Test-Path Env:GITHUB_ENV)) { $Env:GITHUB_ENV = Join-Path var GitHub-Env.txt }
-		if (-not (Test-Path Env:GITHUB_PATH)) { $Env:GITHUB_PATH = Join-Path var GitHub-Path.txt }
+		[SuppressMessage("PSUseDeclaredVarsMoreThanAssignments", "path")]
+		$path = Install-HashLinkRelease "latest"
+
+		[SuppressMessage("PSUseDeclaredVarsMoreThanAssignments", "release")]
+		$release = Get-HashLinkLatestRelease
 	}
 
-	Context "Download" {
-		It "should properly download and extract the HashLink VM" {
-			$setup = [Setup]::new($latestRelease)
-			$isSource = $setup.Release.IsSource()
-			$path = $setup.Download()
+	It "should properly download and extract the HashLink VM" {
+		$isSource = $release.IsSource
 
-			$executable = "hl$($isSource ? ".vcxproj" : ($IsWindows ? ".exe" : [string]::Empty))"
-			Should-BeTrue (Join-Path $path $executable | Test-Path)
+		$executable = "hl$($isSource ? ".vcxproj" : ($IsWindows ? ".exe" : [string]::Empty))"
+		Join-Path $path $executable | Test-Path | Should-BeTrue
 
-			$dynamicLibrary = "libhl$($isSource ? ".vcxproj" : ($IsMacOS ? ".dylib" : ($IsLinux ? ".so" : ".dll")))"
-			Should-BeTrue (Join-Path $path $dynamicLibrary | Test-Path)
-		}
+		$dynamicLibrary = "libhl$($isSource ? ".vcxproj" : ($IsMacOS ? ".dylib" : ($IsLinux ? ".so" : ".dll")))"
+		Join-Path $path $dynamicLibrary | Test-Path | Should-BeTrue
 	}
 
-	Context "Install" {
-		It "should add the HashLink VM binaries to the PATH environment variable" {
-			$setup = [Setup]::new($latestRelease)
-			$path = $setup.Install()
-
-			Should-BeLikeString "*$path*" $Env:PATH -CaseSensitive
-			if ($IsLinux -and $setup.Release.IsSource()) {
-				Should-BeLikeString "*/usr/local/bin*" $Env:LD_LIBRARY_PATH -CaseSensitive
-			}
+	It "should add the HashLink VM binaries to the PATH environment variable" {
+		$Env:PATH | Should-BeLikeString "*$path*" -CaseSensitive
+		if ($IsLinux -and $release.IsSource) {
+			$Env:LD_LIBRARY_PATH | Should-BeLikeString "*/usr/local/bin*" -CaseSensitive
 		}
 	}
 }
